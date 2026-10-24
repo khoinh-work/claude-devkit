@@ -1,5 +1,8 @@
 # claude-devkit
 
+> **Mới dùng? Đọc [HUONG-DAN-NHANH.md](HUONG-DAN-NHANH.md) — 5 phút là cài và dùng được.**
+> Phần dưới đây là tài liệu đầy đủ cho người muốn sửa hoặc mở rộng bộ khung.
+
 Bộ khung kiến trúc agent cho Claude Code, dùng lại được cho **mọi dự án phần mềm**. Phần chung
 đóng gói thành plugin `devkit`; phần riêng của từng dự án là dữ liệu trong `.claude/devkit.json`.
 Lý do của từng lựa chọn: [DESIGN.md](DESIGN.md).
