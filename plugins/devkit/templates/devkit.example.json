@@ -1,0 +1,15 @@
+{
+  "parts": {
+    "": { "checks": { "test": "npm test", "typecheck": "npm run typecheck", "lint": "npm run lint" } },
+    "backend/": { "checks": { "test": "pytest -q", "typecheck": "mypy ." } }
+  },
+  "run": { "command": "npm run dev", "requiredEnv": ["DATABASE_URL"] },
+  "protectedPaths": ["db/migrations/applied/**", "src/generated/**"],
+  "blockedCommands": [
+    { "pattern": "\\bmigrate\\s+reset\\b", "why": "Wipes the database", "instead": "migrate dev" }
+  ],
+  "paidCommands": ["test:prompts", "eval:llm"],
+  "reminders": [
+    { "path": "**/*.sql", "message": "Schema change: ship a migration and test it on an empty database." }
+  ]
+}

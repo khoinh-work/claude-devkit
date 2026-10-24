@@ -1,0 +1,14 @@
+{
+  "name": "devkit-market",
+  "description": "Personal marketplace for the devkit agent architecture",
+  "owner": {
+    "name": "Khoi"
+  },
+  "plugins": [
+    {
+      "name": "devkit",
+      "source": "./plugins/devkit",
+      "description": "Project-agnostic agent architecture for software development: orchestration rules, 6 role agents, 4 narrow skills, 2 workflows, guard hooks"
+    }
+  ]
+}

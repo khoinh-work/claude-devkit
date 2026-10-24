@@ -1,0 +1,10 @@
+{
+  "name": "devkit",
+  "displayName": "Dev Kit",
+  "description": "Project-agnostic agent architecture for software development: orchestration rules loaded every session, 6 role agents, 4 narrow skills, 2 workflows, and guard hooks driven by per-project data (.claude/devkit.json)",
+  "author": {
+    "name": "Khoi"
+  },
+  "license": "UNLICENSED",
+  "keywords": ["agents", "orchestration", "hooks", "verification"]
+}

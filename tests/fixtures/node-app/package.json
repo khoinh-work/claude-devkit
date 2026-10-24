@@ -1,0 +1,11 @@
+{
+  "name": "node-app-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "lint": "node --check src/cart.js",
+    "test:prompts": "node scripts/call-llm.js",
+    "dev": "node src/server.js"
+  }
+}
