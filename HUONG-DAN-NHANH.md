@@ -9,7 +9,10 @@ Một gói cài thêm cho **Claude Code**. Cài một lần, sau đó Claude là
 - **Tự nhờ người soát lại** — với việc quan trọng, Claude gọi thêm "trợ lý kiểm tra" độc lập để
   bắt lỗi trước khi báo xong.
 - **Chặn sẵn vài thao tác nguy hiểm** — đọc/sửa file mật khẩu (`.env`, khoá), `push --force`,
-  xoá thư mục ngoài dự án, kill nhầm tiến trình.
+  xoá thư mục ngoài dự án, kill nhầm tiến trình. Muốn cho Claude sửa một file `.env` cụ thể thì
+  bạn tự thêm đường dẫn đầy đủ của nó vào `~/.claude/devkit-secret-allow.json`
+  (`{"allow": ["E:/du-an/.env"]}`). Claude bị chặn sửa file danh sách này bằng Edit/Write và các
+  lệnh shell thông thường — nhưng đây là hàng rào chống nhầm lẫn, không phải ranh giới bảo mật.
 
 Bạn **không phải học lệnh mới** để dùng — cứ giao việc cho Claude như bình thường.
 

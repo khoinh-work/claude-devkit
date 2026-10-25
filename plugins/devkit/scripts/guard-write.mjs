@@ -2,8 +2,8 @@
 // PreToolUse (Edit|Write|NotebookEdit|MultiEdit): refuse writes to secrets, .git internals and
 // project-declared protectedPaths. The rules live in lib/secrets.mjs, shared with guard-bash.
 import path from 'node:path';
-import { readInput, findConfig, warnConfig, block } from './lib/config.mjs';
-import { checkWriteTarget } from './lib/secrets.mjs';
+import { readInput, findConfig, warnConfig, block, warn } from './lib/config.mjs';
+import { checkWriteTarget, loadSecretAllow } from './lib/secrets.mjs';
 import { toNativePath } from './lib/paths.mjs';
 
 async function main() {
@@ -16,7 +16,14 @@ async function main() {
   const cfg = findConfig(path.dirname(abs));
   warnConfig(cfg, ['protectedPaths']);
 
-  const v = checkWriteTarget(target, { cwd, protectedPaths: cfg.protectedPaths, literal: true });
+  const v = checkWriteTarget(target, {
+    cwd,
+    protectedPaths: cfg.protectedPaths,
+    literal: true,
+    // User-listed .env files (~/.claude/devkit-secret-allow.json). Edit/Write only, never shell.
+    // Read only when the target is a secret, so a broken list does not warn on every edit.
+    secretAllow: () => loadSecretAllow(warn),
+  });
   if (v) block(v.rule, v.why, v.instead);
 }
 
