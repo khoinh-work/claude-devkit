@@ -1,0 +1,14 @@
+:root { --accent: #0b5; }
+.btn { transition: all 300ms ease-in; }
+.card { transition: width 200ms ease-out; border-left: 4px solid #0b5; backdrop-filter: blur(10px); box-shadow: 4px 4px 0 #000; }
+.hero h1 { background: linear-gradient(90deg, #8b5cf6, #3b82f6); -webkit-background-clip: text; color: transparent; letter-spacing: -0.08em; line-height: 1; }
+.cta { background: #6366f1; width: 100vw; transform: scale(0); transition: opacity 800ms ease-out; }
+.cta:hover { transform: translateY(-2px); }
+a:focus { outline: none; }
+small { font-size: 10px; }
+.label { text-transform: uppercase; letter-spacing: 0.2em; }
+body { font-family: 'DM Sans', sans-serif; background: url(https://source.unsplash.com/random); }
+.a { color: #111; } .b { color: #222; } .c { color: #333; } .d { color: #444; } .e { color: #555; }
+.f { color: #666; } .g { color: #777; } .h { color: #888; } .i { color: #999; } .j { color: #aaa; }
+.k { color: #bbb; } .l { color: #ccc; } .m { color: #ddd; }
+@keyframes spin { to { transform: rotate(360deg); } }

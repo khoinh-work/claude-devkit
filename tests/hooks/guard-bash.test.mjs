@@ -198,7 +198,7 @@ const readonlyBlocked = [
   ['redirect from heredoc cat', "cat > f.txt <<'EOF'\nhello\nEOF"],
   ['bash -c wrapper', 'bash -c "rm -rf build"'],
 ];
-for (const agent of ['devkit:verifier', 'devkit:critic', 'devkit:security-reviewer']) {
+for (const agent of ['devkit:verifier', 'devkit:critic', 'devkit:security-reviewer', 'designkit:design-reviewer']) {
   test(`guard-bash blocks write for ${agent}`, () => expectBlock(bash('git checkout -- x', { agent }), /read-only-agent/));
 }
 for (const [name, command] of readonlyBlocked) {

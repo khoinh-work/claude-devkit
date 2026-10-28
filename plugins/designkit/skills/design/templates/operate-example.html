@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- Ví dụ Operate chuẩn của designkit: nạp tokens.css + base.css, đủ 5 trạng thái (?state=loading|empty|error|edge),
+     tổng tính từ dòng, số vi-VN, trạng thái không chỉ bằng màu. Dữ liệu là HƯ CẤU, không của khách nào. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doanh thu theo đơn vị</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+  .rail { background: var(--color-surface); border-right: 1px solid var(--color-line); padding: var(--space-md); }
+  .brand { font-weight: 650; padding-bottom: var(--space-md); }
+  .rail a { display: block; padding: var(--space-sm) var(--space-sm); border-radius: var(--radius-sm); color: var(--color-ink); text-decoration: none; min-height: 44px; line-height: 28px; }
+  .rail a[aria-current="page"] { background: var(--color-canvas); font-weight: 600; }
+  main { padding: var(--space-lg); max-width: 1100px; width: 100%; }
+  .scope { color: var(--color-muted); margin-top: var(--space-xs); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md); margin: var(--space-lg) 0; }
+  .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); padding: var(--space-md); }
+  .kpi-label { color: var(--color-muted); font: var(--text-label-weight) var(--text-label-size)/var(--text-label-leading) var(--text-label-family); }
+  .kpi-value { font: 650 28px/1.25 var(--text-numeric-family); font-variant-numeric: tabular-nums; margin: var(--space-xs) 0; }
+  .kpi-delta { color: var(--color-muted); }
+  .toolbar a { display: inline-flex; align-items: center; min-height: 44px; }
+  .bad { color: var(--color-danger); font-weight: 600; }
+  .good { color: var(--color-success); font-weight: 600; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; margin-bottom: var(--space-md); }
+  .chip { min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-line); border-radius: var(--radius-full); background: var(--color-surface); }
+  .chip[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+  table { width: 100%; border-collapse: collapse; background: var(--color-surface); }
+  caption { text-align: left; padding: var(--space-sm) 0; color: var(--color-muted); }
+  th, td { padding: 10px var(--space-sm); border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: middle; }
+  th { font: var(--text-label-weight) var(--text-label-size)/var(--text-label-leading) var(--text-label-family); color: var(--color-muted); white-space: normal; }
+  th.num, td.num { text-align: right; }
+  td.owner { max-width: 22ch; }
+  tfoot td { font-weight: 650; }
+  .status { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+  .status svg { width: 16px; height: 16px; flex: none; }
+  .state { padding: var(--space-xl) var(--space-md); text-align: center; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+  .state h2 { margin-bottom: var(--space-sm); }
+  .state p { color: var(--color-muted); max-width: 52ch; margin: 0 auto var(--space-md); }
+  .btn { min-height: 44px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }
+  .btn:hover { background: var(--color-primary-hover); }
+  .skeleton { height: 36px; border-radius: var(--radius-sm); background: var(--color-line); margin-bottom: var(--space-sm); }
+  /* minmax(0, 1fr): nếu không, track bị nội dung (bảng rộng) đẩy ra quá khung nhìn và bị overflow-x:clip cắt âm thầm */
+  .table-scroll { overflow-x: auto; }
+  @media (max-width: 760px) { .shell { grid-template-columns: minmax(0, 1fr); } .rail { display: none; } main { padding: var(--space-md); } table { min-width: 640px; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Điều hướng chính">
+    <div class="brand">iERP · Bản minh hoạ</div>
+    <a href="#" aria-current="page">Doanh thu</a>
+    <a href="#">Chi phí</a>
+    <a href="#">Phiếu chờ duyệt</a>
+  </nav>
+  <main>
+    <h1>Doanh thu đã đạt kế hoạch chưa?</h1>
+    <p class="scope">Công ty minh hoạ · Toàn bộ đơn vị · Tháng 9/2026 · Đơn vị tính: VNĐ</p>
+    <div id="view" aria-live="polite"></div>
+  </main>
+</div>
+<script>
+// Dữ liệu hư cấu. Mọi tổng tính từ dòng; số hiển thị là MỘT biến.
+const rows = [
+  { unit: 'Khối Kinh doanh miền Bắc', owner: 'Trần Minh Quân', plan: 4200000000, actual: 4480000000, pending: 2 },
+  { unit: 'Khối Kinh doanh miền Nam', owner: 'Lê Thị Hồng Nhung', plan: 3900000000, actual: 3610000000, pending: 5 },
+  { unit: 'Khối Dịch vụ khách hàng', owner: 'Phạm Quốc Bảo', plan: 1800000000, actual: 1925000000, pending: 0 },
+  { unit: 'Khối Dự án', owner: 'Vũ Thị Thu Hà', plan: 2000000000, actual: 2465000000, pending: 1 },
+];
+const sum = (k) => rows.reduce((s, r) => s + r[k], 0);
+const total = { plan: sum('plan'), actual: sum('actual'), pending: sum('pending') };
+console.assert(rows.every((r) => Number.isInteger(r.actual)), 'actual phải là số nguyên VNĐ');
+
+const vi = new Intl.NumberFormat('vi-VN');
+const pct = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
+const tyLong = new Intl.NumberFormat('vi-VN', { notation: 'compact', compactDisplay: 'long', maximumFractionDigits: 2 });
+const check = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
+const warn = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 3v6M8 12v.5"/></svg>';
+
+function status(r) {
+  const gap = r.actual - r.plan;
+  return gap >= 0
+    ? `<span class="status good">${check}Đạt kế hoạch</span>`
+    : `<span class="status bad">${warn}Thiếu ${vi.format(-gap / 1e6)} triệu</span>`;
+}
+function table() {
+  const body = rows.map((r) => `<tr><th scope="row">${r.unit}</th><td class="owner" title="${r.owner || ''}">${r.owner || '—'}</td><td class="num">${vi.format(r.plan)}</td><td class="num">${vi.format(r.actual)}</td><td class="num">${pct.format((r.actual / r.plan) * 100)}%</td><td>${status(r)}</td></tr>`).join('');
+  return `<div class="table-scroll"><table><caption>Doanh thu theo đơn vị so với kế hoạch tháng (VNĐ)</caption>
+    <thead><tr><th>Đơn vị</th><th>Phụ trách</th><th class="num">Kế hoạch</th><th class="num">Thực hiện</th><th class="num">Đạt</th><th>Tình trạng</th></tr></thead>
+    <tbody>${body}</tbody>
+    <tfoot><tr><td>Tổng</td><td></td><td class="num">${vi.format(total.plan)}</td><td class="num">${vi.format(total.actual)}</td><td class="num">${pct.format((total.actual / total.plan) * 100)}%</td><td></td></tr></tfoot></table></div>`;
+}
+function populated() {
+  const gap = total.actual - total.plan;
+  return `<section class="kpis" aria-label="Chỉ số chính">
+    <div class="card"><div class="kpi-label">Thực hiện</div><div class="kpi-value">${vi.format(total.actual)} ₫</div><div class="kpi-delta">≈ ${tyLong.format(total.actual)} đồng</div></div>
+    <div class="card"><div class="kpi-label">Kế hoạch tháng</div><div class="kpi-value">${vi.format(total.plan)} ₫</div><div class="kpi-delta">Mốc so sánh của mọi con số bên dưới</div></div>
+    <div class="card"><div class="kpi-label">Chênh lệch so với kế hoạch</div><div class="kpi-value ${gap >= 0 ? 'good' : 'bad'}">${gap >= 0 ? '+' : '−'}${vi.format(Math.abs(gap))} ₫</div><div class="kpi-delta">${pct.format((gap / total.plan) * 100)}% so với kế hoạch tháng</div></div>
+  </section>
+  <div class="toolbar" role="group" aria-label="Bộ lọc"><button class="chip pressable" aria-pressed="true">Tất cả đơn vị</button><button class="chip pressable" aria-pressed="false">Chỉ đơn vị thiếu kế hoạch</button><a href="#">${total.pending} phiếu đang chờ bạn duyệt</a></div>
+  ${table()}`;
+}
+const states = {
+  loading: () => `<div aria-busy="true" role="status"><span class="visually-hidden">Đang tải dữ liệu doanh thu…</span>${'<div class="skeleton"></div>'.repeat(6)}</div>`,
+  empty: () => `<div class="state"><h2>Chưa có doanh thu trong kỳ này</h2><p>Tháng 9/2026 chưa ghi nhận bút toán doanh thu. Chọn kỳ khác hoặc nhập số liệu để bắt đầu.</p><button class="btn pressable">Chọn kỳ khác</button></div>`,
+  error: () => `<div class="state" role="alert"><h2>Không tải được doanh thu</h2><p>Mất kết nối tới máy chủ dữ liệu. Các bộ lọc bạn đã chọn vẫn được giữ nguyên.</p><button class="btn pressable" onclick="render()">Thử lại</button></div>`,
+  edge: () => {
+    // Giá trị xấu nhất CÓ THẬT, đi vào qua đúng cổng dữ liệu (references/states.md): dấu chồng, chức danh dài, thiếu trường.
+    const saved = rows.map((r) => ({ ...r }));
+    rows[0].owner = 'Đặng Thị Ngọc Hân';
+    rows[1].unit = 'Khối Kinh doanh và Phát triển thị trường các tỉnh Tây Nguyên, Duyên hải Nam Trung Bộ và Đông Nam Bộ — Phòng Kế hoạch Tổng hợp';
+    rows[1].owner = 'Nguyễn Hoàng Anh Thư (Phụ trách khối, kiêm Trưởng phòng Kế hoạch Tổng hợp)';
+    rows[2].owner = '';
+    const html = populated();
+    rows.forEach((r, k) => Object.assign(r, saved[k]));
+    return html;
+  },
+};
+function render() {
+  const s = new URLSearchParams(location.search).get('state');
+  document.getElementById('view').innerHTML = (states[s] || populated)();
+}
+render();
+</script>
+</body>
+</html>

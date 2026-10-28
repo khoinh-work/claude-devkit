@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test \"tests/**/*.test.mjs\""
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:design-e2e": "node tests/designkit/run-e2e.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -1,0 +1,47 @@
+/* base.css — nền trung tính, đọc token từ tokens.css (sinh từ DESIGN.md). Không có "gu" riêng.
+   Nạp sau tokens.css. Chứa những thứ Floor đã quyết sẵn: focus, giảm chuyển động, số bảng, bề mặt trình duyệt. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0;
+  overflow-x: clip;
+  font-family: var(--text-body-family);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-leading);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  text-wrap: pretty;
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; color: var(--color-ink); }
+/* h1 = tiêu đề trang trong app (Operate). Trang giới thiệu (Persuade) thêm class .display. */
+h1 { font: var(--text-headline-weight) var(--text-headline-size)/var(--text-headline-leading) var(--text-headline-family); letter-spacing: var(--text-headline-tracking); }
+h1.display { font: var(--text-display-weight) var(--text-display-size)/var(--text-display-leading) var(--text-display-family); letter-spacing: var(--text-display-tracking); }
+h2 { font: var(--text-title-weight) var(--text-title-size)/var(--text-title-leading) var(--text-title-family); }
+p { margin: 0; }
+img, svg { max-width: 100%; display: block; }
+a { color: var(--color-primary); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* Focus: luôn nhìn thấy khi dùng bàn phím (Floor F3) */
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* Số thẳng cột — dùng class .num cho mọi ô/KPI có số */
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; text-align: right; }
+
+/* Bề mặt trình duyệt mang bảng màu (Finish) */
+::selection { background: color-mix(in srgb, var(--color-primary) 22%, transparent); }
+:root { caret-color: var(--color-primary); accent-color: var(--color-primary); color-scheme: light; }
+* { scrollbar-color: var(--color-line) transparent; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Phản hồi bấm: nhanh, chỉ transform/opacity (Floor F1) */
+.pressable { transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease; }
+.pressable:active { transform: scale(0.97); }
+
+/* Giảm chuyển động (Floor F2). Bản thô để làm sàn. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

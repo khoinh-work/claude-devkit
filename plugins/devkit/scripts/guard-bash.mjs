@@ -17,7 +17,7 @@ import { parse, commandOf, gitSub, TooDeep } from './lib/shell.mjs';
 import { checkWriteTarget, checkSecretRead } from './lib/secrets.mjs';
 import { fold, resolveTarget, isInside, isUnderTemp } from './lib/paths.mjs';
 
-const READONLY_AGENTS = new Set(['verifier', 'critic', 'security-reviewer']);
+const READONLY_AGENTS = new Set(['verifier', 'critic', 'security-reviewer', 'design-reviewer']); // design-reviewer: designkit plugin
 const SH_FAMILY = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
 const PS_FAMILY = new Set(['pwsh', 'powershell']);
 const SHELLS = new Set([...SH_FAMILY, ...PS_FAMILY, 'cmd']);

@@ -9,6 +9,11 @@
       "name": "devkit",
       "source": "./plugins/devkit",
       "description": "Project-agnostic agent architecture for software development: orchestration rules, 6 role agents, 4 narrow skills, 2 workflows, guard hooks"
+    },
+    {
+      "name": "designkit",
+      "source": "./plugins/designkit",
+      "description": "UI design discipline: hard floor, Operate/Persuade/Read modes, Vietnamese-aware, linter + browser screenshot tool, DESIGN.md, fresh-eyes reviewer"
     }
   ]
 }

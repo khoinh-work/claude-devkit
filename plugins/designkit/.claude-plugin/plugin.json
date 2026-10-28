@@ -1,0 +1,10 @@
+{
+  "name": "designkit",
+  "displayName": "Design Kit",
+  "description": "Project-agnostic UI design discipline for Claude Code: a hard floor against generic AI-looking interfaces, Operate/Persuade/Read modes (ERP dashboards first), Vietnamese-aware typography and data formats, a deterministic linter, a real-browser screenshot/measure tool, a DESIGN.md system, and a fresh-eyes reviewer agent",
+  "author": {
+    "name": "Khoi"
+  },
+  "license": "UNLICENSED",
+  "keywords": ["design", "ui", "ux", "dashboard", "vietnamese", "design-md", "lint"]
+}

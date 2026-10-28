@@ -1,0 +1,15 @@
+:root {
+  --ink: #1b2430;
+  --surface: #ffffff;
+  --accent: #0b6e4f;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --font-ui: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+body { font-family: var(--font-ui); color: var(--ink); background: var(--surface); line-height: 1.5; font-size: 16px; }
+h1 { line-height: 1.2; letter-spacing: -0.02em; }
+.btn { transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .btn:hover { transform: translateY(-1px); } }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
