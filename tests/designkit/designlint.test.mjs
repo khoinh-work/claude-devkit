@@ -86,6 +86,13 @@ test('near-misses stay quiet (no false positives)', () => {
   assert.deepEqual(rulesOf(d), []);
 });
 
+test('CSS comments that merely mention a banned pattern are not findings; real code next to them still is; line numbers stay right', () => {
+  const d = tmpWith({ 'c.css': '/* nói về `outline: none` và transition: all trong chú thích */\n/* nhiều dòng\n   background-clip: text */\n.x { transition: all 1s; }\n' });
+  const f = lintPaths([d]).findings.filter((x) => x.rule !== 'no-reduced-motion');
+  // transition-all (FAIL) and long-duration (INFO, 1s) both belong to the real rule on line 4; nothing from the comments.
+  assert.deepEqual(f.map((x) => `${x.rule}@${x.line}`), ['transition-all@4', 'long-duration@4']);
+});
+
 test('Tailwind-style class strings are covered', () => {
   const d = tmpWith({ 'c.tsx': 'export const C = () => <div className="transition-all duration-300 bg-gradient-to-r from-indigo-500 to-blue-500 text-[10px] backdrop-blur-md border-l-4 w-screen"/>;' });
   const got = new Set(rulesOf(d));

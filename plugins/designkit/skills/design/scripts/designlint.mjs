@@ -75,11 +75,16 @@ function cssBlocks(text) {
   return out;
 }
 
-function lintFile(file, text, opts) {
+// Blank out CSS comments (keeping newlines so line numbers stay right) so a comment that merely
+// MENTIONS `outline: none` is not reported. Waivers are read from the original text.
+const stripCssComments = (t) => t.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+
+function lintFile(file, original, opts) {
   const findings = [];
   const ext = path.extname(file).toLowerCase();
   const isStyle = ext === '.css' || ext === '.scss';
-  const lines = text.split('\n');
+  const text = isStyle ? stripCssComments(original) : original;
+  const lines = original.split('\n');
   const add = (rule, index, extra = '') => {
     const [sev, msg] = RULES[rule];
     const line = lineOf(text, index);
@@ -219,7 +224,7 @@ export function lintPaths(paths, opts = {}) {
       const text = fs.readFileSync(f, 'utf8');
       const r = lintFile(f, text, o);
       findings.push(...r.findings);
-      files.push({ file: f, text });
+      files.push({ file: f, text: /\.s?css$/i.test(f) ? stripCssComments(text) : text });
     }
   }
   // Project-level checks need the whole project; a single-file run (the edit hook) must skip them.
