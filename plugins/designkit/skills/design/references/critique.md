@@ -30,6 +30,14 @@ Vì vậy: **nhìn ảnh thật + một người chấm ngữ cảnh mới**.
 | Bản sắc | Có thể là của ai cũng được | Có một thứ chỉ sản phẩm/khách này có |
 | Thích hợp tiếng Việt | Dấu rớt font, nhãn cứng | Phông có subset, nhãn co giãn, định dạng vi-VN |
 
+**Ba trục chọn phương án** (dùng khi so nhiều phương án — `chon-phuong-an.md`; chấm một bản thì tuỳ chọn):
+
+| Trục | 0 = hỏng | 4 = xuất sắc |
+|---|---|---|
+| Sức hút | Như mẫu mặc định/AI, phẳng vô hồn | Cao cấp, có một chi tiết đáng nhớ, người xem muốn dùng |
+| Trải nghiệm | Việc hay nhất nhiều bước, thiếu phản hồi | Việc hay nhất ≤ 1 cú bấm, mọi thao tác có phản hồi, chuyển tiếp có mục đích |
+| Bền màu thương hiệu | Chỉ đẹp với một màu nhấn | Đẹp và đạt tương phản với mọi màu nhấn đã thử, sáng lẫn tối |
+
 **Giới hạn trần** (tránh lạm phát điểm): có `FAIL` còn mở → tối đa 2 ở mọi trục liên quan; thiếu
 trạng thái lỗi/rỗng → "Trạng thái" tối đa 1; chưa nhìn ảnh 390px → "Rõ ràng" không quá 2.
 

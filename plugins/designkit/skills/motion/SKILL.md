@@ -16,6 +16,10 @@ Yêu cầu: `$ARGUMENTS`. `<kit>` = `${CLAUDE_PLUGIN_ROOT}/skills/design`. **Đ�
    - Mục đích là gì? (chỉ trạng thái · phản hồi · nhất quán không gian · giải thích · tránh thay đổi đột ngột) — "trông ngầu" không đủ nếu thấy thường xuyên.
    - Đường cong? (vào/ra → ease-out tuỳ chỉnh; không ease-in; không bắt đầu từ `scale(0)`)
    - Thời lượng? (UI < 300ms; nút 100–160ms; hộp thoại ≤ 500ms)
+2b. **Duyệt (bắt buộc, `<kit>/references/duyet.md`)**: đưa từng hiệu ứng định thêm/sửa lên `AskUserQuestion` — mỗi câu
+   một hiệu ứng (hoặc `multiSelect` cho danh sách hiệu ứng độc lập), mô tả nêu bốn câu trả lời ở trên (tần suất · mục
+   đích · đường cong · thời lượng) và chỗ áp; lựa chọn "không animate" luôn có mặt. Chuyển động **liên tục** (lặp > 5s)
+   và mọi suy đoán "cái gì quan trọng để nhấn" phải là câu hỏi riêng. Chưa duyệt → không viết mã.
 3. **Công cụ**: CSS `transition`/`@starting-style` trước. GSAP chỉ cho chuỗi/cuộn kích hoạt/ghim/tách chữ trong Persuade; Motion cho kéo thả/lò xo/layout trong React. Thêm thư viện → ghi vào DESIGN.md (*Phụ thuộc hiệu ứng*) + kiểm giấy phép (`libraries.md`).
 4. **Viết**: chỉ `transform` và `opacity`; không `transition: all`; hover bọc `@media (hover: hover) and (pointer: fine)`; phần tử có thể bị ngắt dùng transition, không keyframes; stagger 30–80ms và **không chặn tương tác**.
 5. **Giảm chuyển động** (bắt buộc): nhánh `prefers-reduced-motion: reduce` giữ fade, bỏ dịch chuyển/xoay/phóng; nội dung hiện khi tắt JS. GSAP thì bọc `gsap.matchMedia()`. React + GSAP: `useGSAP({ scope })`, không `useEffect` trần.
@@ -28,8 +32,9 @@ Yêu cầu: `$ARGUMENTS`. `<kit>` = `${CLAUDE_PLUGIN_ROOT}/skills/design`. **Đ�
 
 ## `review <đường dẫn>`
 
-Chỉ đọc: liệt kê mọi animation/transition (`grep` `@keyframes|transition|animation|gsap|motion`), phân loại theo bốn câu trên, báo bảng **Trước | Sau | Vì sao** (định dạng của Emil: một bảng markdown, mỗi dòng một vấn đề). Báo những cái *nên bỏ* lẫn cái nên sửa. Không sửa tệp trừ khi được bảo.
+Chỉ đọc: liệt kê mọi animation/transition (`grep` `@keyframes|transition|animation|gsap|motion`), phân loại theo bốn câu trên, báo bảng **Trước | Sau | Vì sao** (định dạng của Emil: một bảng markdown, mỗi dòng một vấn đề). Báo những cái *nên bỏ* lẫn cái nên sửa. Không sửa tệp. Kết thúc bằng một câu `AskUserQuestion` `multiSelect` (mỗi dòng
+của bảng là một lựa chọn: sửa/bỏ hiệu ứng nào) theo `<kit>/references/duyet.md`; chỉ sửa mục được chọn.
 
 ## Báo cáo
 
-Nêu: cái gì chuyển động và **vì sao được phép** · công cụ chọn và lý do · kết quả `designlint` (trích) · nhánh reduced-motion · chưa kiểm được (cảm giác thật, máy yếu, thiết bị cảm ứng).
+Nêu: hiệu ứng nào người dùng đã duyệt → đã làm · cái gì chuyển động và **vì sao được phép** · công cụ chọn và lý do · kết quả `designlint` (trích) · nhánh reduced-motion · chưa kiểm được (cảm giác thật, máy yếu, thiết bị cảm ứng).

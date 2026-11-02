@@ -3,12 +3,13 @@
 // FAIL/WARN findings to Claude as additionalContext. Never blocks, never exits non-zero for findings.
 // Plain stdout does not reach Claude in PostToolUse; the JSON channel does.
 // Off switches: env DESIGNKIT_HOOK=off, or a file `.claude/designkit.off` in any parent directory.
+// Which files count as UI: scripts/tep-giao-dien.mjs (shared with the approval gate) — UI extensions, .js/.ts that
+// carry CSS/markup, and anything listed under `include` in the nearest `.claude/designkit.json` (e.g. own files in vendor/).
 import fs from 'node:fs';
 import path from 'node:path';
 import { lintPaths } from '../skills/design/scripts/designlint.mjs';
+import { laTepGiaoDien, biTat } from './tep-giao-dien.mjs';
 
-const UI_EXT = new Set(['.html', '.htm', '.css', '.scss', '.jsx', '.tsx', '.vue', '.svelte', '.astro']);
-const SKIP = /(^|[\\/])(node_modules|dist|build|\.git|\.next|\.nuxt|coverage|vendor|out)([\\/]|$)|\.min\./;
 const MAX_FINDINGS = 8;
 const MAX_CONTEXT = 2500;
 
@@ -22,22 +23,13 @@ function readStdin() {
   });
 }
 
-function disabled(abs) {
-  if (String(process.env.DESIGNKIT_HOOK || '').toLowerCase() === 'off') return true;
-  for (let d = path.dirname(abs); ; d = path.dirname(d)) {
-    if (fs.existsSync(path.join(d, '.claude', 'designkit.off'))) return true;
-    if (path.dirname(d) === d) return false;
-  }
-}
-
 async function main() {
   let input;
   try { input = JSON.parse(await readStdin()); } catch { return; }
   const target = input?.tool_input?.file_path;
   if (typeof target !== 'string' || !target) return;
   const abs = path.resolve(input.cwd || process.cwd(), target);
-  if (!UI_EXT.has(path.extname(abs).toLowerCase()) || SKIP.test(abs)) return;
-  if (!fs.existsSync(abs) || disabled(abs)) return;
+  if (!fs.existsSync(abs) || !laTepGiaoDien(abs) || biTat(abs, ['DESIGNKIT_HOOK'])) return;
 
   const { findings } = lintPaths([abs], { lang: process.env.DESIGNKIT_LANG || 'vi', projectChecks: false });
   const shown = findings.filter((f) => f.severity !== 'INFO');

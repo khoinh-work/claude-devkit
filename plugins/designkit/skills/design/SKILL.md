@@ -11,9 +11,13 @@ Chạy script bằng `node "<kit>/scripts/…"`. Mọi tham chiếu nạp **theo
 
 Thước đo là **người dùng làm được việc của họ, nhìn thấy thật** — không phải "lint xanh".
 
+> **Cổng duyệt (bắt buộc, mọi cỡ việc):** trước MỌI thay đổi — kể cả việc "Nhỏ" và sửa theo phát hiện rà soát —
+> đưa đề xuất lên màn hình câu hỏi lựa chọn (`AskUserQuestion`), có khuyến nghị và `preview`, chờ người dùng chọn rồi
+> mới sửa tệp. Không tự suy đoán ý nghĩa dữ liệu hay ý muốn của người dùng. Luật đầy đủ: `<kit>/references/duyet.md`.
+
 ## 0. Cỡ việc (theo luật devkit)
 
-- **Nhỏ** (chỉnh một thuộc tính, một nút, một cỡ chữ): làm thẳng, theo token sẵn có, chạy `designlint` lên tệp đã sửa. Bỏ qua các bước còn lại.
+- **Nhỏ** (chỉnh một thuộc tính, một nút, một cỡ chữ): một câu `AskUserQuestion` ngắn (trước/sau trong `preview`) → làm theo token sẵn có → chạy `designlint` lên tệp đã sửa. Bỏ qua các bước còn lại.
 - **Vừa** (một màn hình/thành phần): chạy cả quy trình dưới đây, tự làm.
 - **Lớn** (hệ thiết kế mới, nhiều màn, đổi thương hiệu): dùng `/devkit:spec` chốt phạm vi trước; **đề xuất trước, code sau** (luật workspace §3.3 cho tính năng lớn).
 
@@ -42,6 +46,19 @@ Dữ liệu mẫu (tệp nào, tổng khớp thế nào) · Trạng thái sẽ l
 Dữ liệu mơ hồ hoặc thiếu sự thật cần để làm (con số thật, logo, ảnh)? **Hỏi một lần** những thứ không
 thể suy ra; không bịa số liệu, lời chứng thực, logo (Floor F9).
 
+### 3a. Chọn phương án (việc Vừa/Lớn có lựa chọn thẩm mỹ)
+
+Dựng 2–3 phương án thật, chụp (kể cả với nhiều màu nhấn nếu sản phẩm đổi thương hiệu theo khách), tự chấm 11 trục
+(8 trục `critique.md` + Sức hút · Trải nghiệm · Bền màu thương hiệu), cho `designkit:design-reviewer` chấm độc lập,
+khuyến nghị phương án điểm cao nhất. Quy trình đầy đủ: `<kit>/references/chon-phuong-an.md`.
+
+### 3b. Duyệt (bắt buộc trước bước 4)
+
+Biến bản tóm tắt thành câu hỏi `AskUserQuestion` theo `references/duyet.md`: mỗi quyết định thiết kế đáng kể (bố cục,
+bản sắc/màu, chuyển động, phạm vi trạng thái, mọi suy đoán về dữ liệu) là một câu, 2–4 lựa chọn, lựa chọn đầu
+`(Khuyên)`, có `preview` (phác thảo ASCII / đoạn CSS / ảnh `shot.mjs` của bản hiện tại). **Chưa có câu trả lời thì
+không sửa tệp nào.** Người dùng chọn xong mới sang bước 4, và chỉ làm đúng phần đã chọn.
+
 ## 4. Dựng
 
 - **Token trước**: nạp `tokens.css` (sinh từ DESIGN.md) rồi `base.css`. Component chỉ đọc `var(--…)`. Chưa có DESIGN.md → bước 6.
@@ -69,14 +86,17 @@ node "<kit>/scripts/shot.mjs" <url-hoặc-tệp.html> --out .designkit/shots   #
 
 Mở **từng** ảnh bằng công cụ Read — "đo sạch" chưa phải "đẹp" (`references/critique.md`). Sau đó:
 
-- Việc Vừa: tự chấm bằng thang trong `critique.md`, sửa ba điểm yếu nhất, chụp lại. **Tối đa 2 vòng.**
-- Việc có rủi ro (màn khách xem, màn dính tiền/duyệt/xoá dữ liệu) hoặc người dùng đòi rà: gọi agent **`designkit:design-reviewer`** (ngữ cảnh mới; chỉ đưa ảnh, đầu ra lint/shot, DESIGN.md, câu hỏi của màn — **không** đưa lý giải của bạn). Mỗi BLOCK phải kèm bằng chứng; sửa BLOCK, đẩy phần còn lại vào `docs/BACKLOG.md`.
+- Việc Vừa: tự chấm bằng thang trong `critique.md`, chọn ba điểm yếu nhất. **Tối đa 2 vòng.**
+- Việc có rủi ro (màn khách xem, màn dính tiền/duyệt/xoá dữ liệu) hoặc người dùng đòi rà: gọi agent **`designkit:design-reviewer`** (ngữ cảnh mới; chỉ đưa ảnh, đầu ra lint/shot, DESIGN.md, câu hỏi của màn — **không** đưa lý giải của bạn). Mỗi BLOCK phải kèm bằng chứng.
+- **Sửa cũng phải duyệt**: gom điểm yếu tự chấm + phát hiện của reviewer thành MỘT câu `AskUserQuestion` `multiSelect`
+  (mỗi mục: mức, bằng chứng tệp:dòng/ảnh, cách sửa; BLOCK để đầu, `(Khuyên)`) → chỉ sửa mục được chọn → chụp lại.
+  Mục không chọn vào `docs/BACKLOG.md`.
 
 Chưa có DESIGN.md và dự án sẽ có nhiều màn → đề xuất `/designkit:design-md` ngay sau lượt này (một dòng, không ép).
 
 ## 7. Báo cáo (ngắn)
 
-Nêu: chế độ + câu hỏi của màn hình; token/DESIGN.md dùng; **kết quả lệnh đã chạy** (`FAIL x · WARN y`, ảnh đã mở); trạng thái đã kiểm; phần *suy từ mã, chưa chạy*; dữ liệu mẫu cần khách xác nhận; phụ thuộc/giấy phép mới. Không khẳng định điều chưa chạy.
+Nêu: chế độ + câu hỏi của màn hình; **các quyết định người dùng đã duyệt → đã làm gì**; token/DESIGN.md dùng; **kết quả lệnh đã chạy** (`FAIL x · WARN y`, ảnh đã mở); trạng thái đã kiểm; phần *suy từ mã, chưa chạy*; dữ liệu mẫu cần khách xác nhận; phụ thuộc/giấy phép mới. Không khẳng định điều chưa chạy.
 
 ## Tệp trong kit
 
@@ -89,6 +109,7 @@ Nêu: chế độ + câu hỏi của màn hình; token/DESIGN.md dùng; **kết 
 | `references/motion.md` · `libraries.md` | Khi thêm chuyển động/hiệu ứng/thư viện |
 | `references/presale.md` | Bản demo cho khách; đổi thương hiệu theo khách |
 | `references/critique.md` | Bước nhìn & chấm |
+| `references/chon-phuong-an.md` | Bước 3a: dựng 2–3 phương án, tự chấm 11 trục, khuyến nghị |
 | `references/design-md.md` | Tạo/sửa DESIGN.md |
 | `scripts/designlint.mjs` · `shot.mjs` · `tokens.mjs` | Cổng kiểm (xem README của plugin) |
 | `templates/` | `DESIGN.template.md`, `tokens.css`, `base.css`, `operate-example.html` |

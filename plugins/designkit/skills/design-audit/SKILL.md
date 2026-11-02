@@ -47,4 +47,7 @@ Ba thay đổi có tác động lớn nhất
 Chưa kiểm được: …  ·  Suy từ mã, chưa chạy: …
 ```
 
-Kết thúc bằng một dòng đề nghị: sửa mục BLOCK bằng `/designkit:design`? Chỉ làm khi người dùng đồng ý.
+Kết thúc bằng **cổng duyệt** (`<kit>/references/duyet.md`): một câu `AskUserQuestion` `multiSelect` liệt kê các phát hiện
+(mỗi lựa chọn: mức · bằng chứng · hướng sửa; BLOCK để đầu, `(Khuyên)`), cộng một câu "sửa bằng cách nào" nếu có nhiều
+hướng. Mục được chọn → sửa qua `/designkit:design` (vẫn qua cổng duyệt của nó cho chi tiết); mục không chọn → `docs/BACKLOG.md`
+khi người dùng đồng ý ghi.

@@ -8,6 +8,13 @@ Học từ 11 repo giao diện (ghi chép đầy đủ, kể cả cái bỏ và 
 Nguyên tắc rút ra: **số liệu devkit cho thấy skill hẹp được dùng, hệ nhiều lệnh thì không** — nên kit nhỏ,
 mỗi thứ một việc, và cổng kiểm là mã chạy được có test.
 
+## Luật chung: đề xuất → duyệt trên màn hình câu hỏi → mới làm
+
+Từ 30/10/2026 mọi skill (`design`, `motion`, `design-audit`, `design-md`) có **cổng duyệt bắt buộc**: trước mọi thay đổi,
+Claude đưa đề xuất lên màn hình câu hỏi lựa chọn (`AskUserQuestion`) — mỗi quyết định một câu, có khuyến nghị và
+`preview` trước/sau — và chỉ làm phần người dùng chọn. Việc chỉ đọc (lint, chụp, rà) không cần duyệt. Phiên không
+tương tác thì chỉ viết đề xuất, không sửa. Chi tiết: [`skills/design/references/duyet.md`](skills/design/references/duyet.md).
+
 ## Có gì
 
 | Thành phần | Việc |
@@ -20,7 +27,11 @@ mỗi thứ một việc, và cổng kiểm là mã chạy được có test.
 | `scripts/designlint.mjs` | 29 luật tĩnh (8 FAIL · 19 WARN · 2 INFO) cho HTML/CSS/JSX/TSX/Vue/Svelte + Tailwind; miễn trừ phải có lý do |
 | `scripts/shot.mjs` | Chụp ở 1440/768/390 bằng Chrome/Edge **có sẵn** (không cài gì): cuộn ngang (kể cả bị `overflow-x:clip` giấu), lỗi console, ảnh hỏng, font không tải, vòng focus, vùng bấm |
 | `scripts/tokens.mjs` | `DESIGN.md` → `tokens.css` (`--scope` cho từng khách) + kiểm tham chiếu/tương phản WCAG/phông có dấu Việt |
-| Hook `PostToolUse` | Sau mỗi lần Edit/Write tệp UI, chạy `designlint` lên đúng tệp đó và đưa FAIL/WARN cho Claude (không chặn, im lặng khi sạch). Tắt: `DESIGNKIT_HOOK=off` hoặc tạo `.claude/designkit.off` |
+| Hook `PostToolUse` (lint) | Sau mỗi lần Edit/Write tệp UI, chạy `designlint` lên đúng tệp đó và đưa FAIL/WARN cho Claude (không chặn, im lặng khi sạch). "Tệp UI" gồm cả `.js/.ts` mang CSS/markup và tệp khai trong `include` của `.claude/designkit.json` (vd `{"include":["ui/public/vendor/aiierp-*.js"]}`) |
+| Hook `UserPromptSubmit` (nhận việc) | Câu yêu cầu dính giao diện → tự chèn lời nhắc dùng skill designkit, cổng duyệt, chọn phương án |
+| Hook `PreToolUse` (cổng duyệt) | **Chặn** Edit/Write tệp UI khi phiên chưa có `AskUserQuestion`/`ExitPlanMode` (marker ở `~/.claude/designkit-state/`). Miễn: `.md`, `docs/`, test, fixture. Chỉ biết phiên *đã hỏi*, không biết câu hỏi đúng chủ đề — luật `duyet.md` vẫn áp |
+| Tắt | `DESIGNKIT_HOOK=off` (tất cả) · `DESIGNKIT_GATE=off` (cổng) · `DESIGNKIT_NHAN=off` (nhắc) · hoặc tệp `.claude/designkit.off` |
+| Chọn phương án | `skills/design/references/chon-phuong-an.md`: 2–3 phương án thật, tự chấm 11 trục (thêm Sức hút · Trải nghiệm · Bền màu thương hiệu), reviewer chấm độc lập, khuyến nghị cao nhất |
 | `references/` | floor · modes · app-screens · states · vietnamese · motion · libraries · presale · critique · design-md |
 | `templates/` | `DESIGN.template.md`, `tokens.css`, `base.css`, `operate-example.html` (ví dụ chuẩn, 5 trạng thái) |
 
