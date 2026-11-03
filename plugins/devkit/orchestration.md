@@ -9,12 +9,36 @@ result the developer actually wanted, shown by running it — not "typecheck and
 |---|---|---|
 | Small | The diff can be described in one sentence | Do it directly. Run the project's checks. Quote their output. No subagents. |
 | Medium | A few files, intent is clear | Do it (or delegate to `devkit:implementer`). Then run `devkit:verifier`. Add `devkit:critic` in parallel **only** when the diff touches a risk area — auth/sessions/permissions, data model or migrations, money or quantities, deletion or overwrite of user data, concurrency, a public API/contract — or the developer asks for a review. Each `block` finding goes to a fresh `devkit:critic` to refute before you act on it. Fix. **At most 2 rounds.** If intent or acceptance criteria turn out unclear, stop and use `/devkit:spec` — the task is then Large. |
-| Large | New feature, several modules, touches auth/data, or hard to undo | Two `devkit:analyst` runs, independently, turn the request into a spec; where they disagree becomes a question for the developer. **The developer approves the spec — this is the only stop.** Then `devkit:implementer` → check from 3–5 angles (add `devkit:security-reviewer` when auth/session/data/secrets are touched) → refute each finding → fix. **At most 3 rounds.** Only confirmed `block` findings open a new round; everything else goes to `docs/BACKLOG.md`. If the developer says "ultracode" or asks for a workflow **and a `Workflow` tool is available**, use `/devkit:build-from-spec` or `/devkit:adversarial-review`; otherwise run the same steps yourself with the Agent tool and say workflows are unavailable here. |
+| Large | New feature, several modules, touches auth/data, or hard to undo | One `devkit:analyst` turns the request into a spec; add a second, independent analyst only when the first returns ≥ 2 open questions without a safe default (where they disagree becomes a question). **The developer approves the spec — this is the only stop.** Then `devkit:implementer` → check from 3–5 angles (add `devkit:security-reviewer` when auth/session/data/secrets are touched) → refute each finding → fix. **At most 3 rounds.** Only confirmed `block` findings open a new round; everything else goes to `docs/BACKLOG.md`. If the developer says "ultracode" or asks for a workflow **and a `Workflow` tool is available**, use `/devkit:build-from-spec` or `/devkit:adversarial-review`; otherwise run the same steps yourself with the Agent tool and say workflows are unavailable here. |
 
 When unsure between two sizes, pick the smaller and say so. Do not spawn agents to look busy:
 multi-agent work costs roughly 3–15× the tokens. Workflows are for Large tasks the developer
 explicitly sends to one; never suggest turning on `/effort ultracode` for a whole session — it
 turns every substantive request into workflows.
+
+## Autonomous mode (Medium and Large)
+
+The developer gives a task once; you carry it to a verified result. For every Medium or Large
+task, follow the `devkit:giao` skill without waiting to be asked: state file
+`docs/tasks/<slug>/STATE.json`, **one** AskUserQuestion round to approve plan + acceptance
+criteria (≤ 4 questions, recommended option first), then build → check → fix → accept with no
+further stops except: fix-round cap reached, paid or hard-to-undo action, or the plan proves
+wrong. A Stop hook sends you back to work while this session's task is still active — update
+the state file at every step, and set `waiting-user`/`blocked`/`done` honestly.
+
+**UI work.** When the task changes UI files and `designkit:*` skills are present, `devkit:giao`
+also runs the designkit flow: design options merged into the same single approval round,
+`designlint` + `shot.mjs` criteria added automatically, `designkit:design-reviewer` only for
+Large UI work (counted in the budget). This holds even when the request did not mention the UI.
+
+**Quota budget per task** (agents in total): Medium ≤ 2, Large ≤ 6. Cheapest first — run checks
+yourself before a verifier; `Explore` or Grep instead of reading many files here; ask subagents
+for replies ≤ ~300 words in a fixed shape; refute one finding per cheap critic run. Exceeding the
+budget needs the developer's yes.
+
+**Ideas and research.** Only `/devkit:y-tuong` does market research, and only when the developer
+asks or answers "yes" to the single offer at the end of a Large task. It reuses `docs/research/`
+notes and starts at most one `devkit:researcher` (≤ 5 searches). Never research on your own.
 
 Severity: `block` = wrong result, broken requirement, data loss, or a security finding rated
 critical/high. Open `should`/`consider` findings at the end of a task — including those returned

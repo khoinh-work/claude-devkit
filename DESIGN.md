@@ -38,7 +38,7 @@ không có skill "vòng đời dự án", không có nguồn điều phối th�
 
 ```
 TẦNG 1 — PLUGIN devkit (repo này, marketplace devkit-market)
-  orchestration.md · agents/ (6) · skills/ (4) · workflows/ (2) · hooks/ + scripts/ (4 hook)
+  orchestration.md · agents/ (7) · skills/ (6) · workflows/ (2) · hooks/ + scripts/ (5 hook)
         │ đọc
 TẦNG 2 — CẤU HÌNH DỰ ÁN (commit trong repo của dự án)
   AGENTS.md · CLAUDE.md (@AGENTS.md) · .claude/settings.json · .claude/devkit.json · .claude/rules/
@@ -47,8 +47,9 @@ TẦNG 3 — TRI THỨC SỐNG
   docs/pitfalls.md · docs/BACKLOG.md · docs/tasks/<slug>/SPEC.md
 ```
 
-Plugin **không đặt `version`** → người cài theo commit. Marketplace trỏ thư mục local → sửa là có
-ngay (sau `/reload-plugins`). Lưu ý: `claude plugin validate --strict` sẽ coi thiếu `version` là
+Plugin **không đặt `version`** → người cài theo commit. Bản cài là bản CHÉP vào
+`~/.claude/plugins/cache/` (kiểm 03/11/2026: cache thiếu skill mới) → sửa xong phải
+`claude plugin marketplace update` + `claude plugin update`, mở phiên mới. Lưu ý: `claude plugin validate --strict` sẽ coi thiếu `version` là
 lỗi, nên kiểm bằng `validate` thường + đọc cảnh báo.
 
 ## 3. Tầng 1 — plugin
@@ -119,8 +120,26 @@ Hook là **gờ giảm tốc**, không phải hàng rào: chặn các đường 
 chặn được mọi cách. Lỗi/treo của hook → cho qua (`onFailure: continue`), nên luật mặc định chạy
 trước luật dự án, regex/glob của dự án bị giới hạn để không treo được.
 
-Bỏ khỏi bản lõi: hook Stop "cổng kiểm" (transcript ghi trễ, không thấy việc của subagent) → dùng
-`/goal`.
+Bỏ khỏi bản lõi: hook Stop "cổng kiểm" **đọc transcript** (transcript ghi trễ, không thấy việc
+của subagent) → dùng `/goal`.
+
+### 3.6. Chế độ tự động (v3, 03/11/2026)
+
+Yêu cầu: giao một việc là plugin tự phân tích → làm → kiểm → sửa đến khi đạt, được gọi thêm
+subagent và hỏi người dùng bằng bảng chọn, nhưng **tiết kiệm quota**. Đã chốt với người dùng:
+hỏi duyệt một lần (kế hoạch + tiêu chí) rồi chạy tới cuối · Claude tự nhận việc Vừa/Lớn ·
+nghiên cứu chỉ khi gọi tay hoặc bấm "Có" cuối việc Lớn · ngân sách "cân bằng".
+
+| Thành phần | Thiết kế | Vì sao |
+|---|---|---|
+| `skills/giao` | Phiên chính cầm vòng lặp (subagent không hỏi được người dùng, không gọi được subagent khác). Gom ≤ 4 câu hỏi vào **một** lần duyệt; sau đó chỉ dừng khi chạm trần vòng, lệnh tốn phí/khó hoàn tác, hoặc kế hoạch sai | Một lần duyệt = ít lượt chờ, ít token |
+| `docs/tasks/<slug>/STATE.json` | Trạng thái nhỏ do skill ghi, mang `session` = `${CLAUDE_SESSION_ID}` | Hook đọc được, sống qua nén context, không đọc transcript |
+| `scripts/stop-gate.mjs` (Stop) | Chặn Claude dừng khi việc của **đúng phiên này** còn ở trạng thái đang làm. Van an toàn: phiên khác/bỏ qua · cũ hơn 12 giờ · `round > maxRounds` · 2 lần nhắc mà tệp không đổi thì cho dừng · `DEVKIT_STOP_GATE=off` · lỗi thì cho dừng | Thay hook Stop cũ (đọc transcript) bằng tệp trạng thái tất định; không thể nhốt phiên |
+| Ngân sách | Vừa ≤ 2 agent, Lớn ≤ 6; 1 analyst (thứ 2 chỉ khi ≥ 2 câu hỏi mở không có mặc định an toàn); tự chạy check trước khi gọi verifier; agent trả ≤ ~300 từ | Bước phân tích hai analyst cũ tốn gấp đôi; kết quả agent dài làm phình context phiên chính |
+| `agents/researcher` + `skills/y-tuong` | Nháp ý tưởng từ tri thức model trước (0 công cụ), chỉ kiểm web những khẳng định quyết định thứ hạng, 1 researcher, ≤ 5 lượt tìm + 5 lượt đọc; ghi `docs/research/` để lần sau dùng lại; hỏi chọn bằng bảng nhiều lựa chọn | Nghiên cứu là chỗ dễ đốt quota nhất; cache + trần cứng |
+
+Gỡ: xoá `skills/giao`, `skills/y-tuong`, `agents/researcher.md`, `scripts/stop-gate.mjs`, khối
+`Stop` trong `hooks/hooks.json`, mục "Autonomous mode" trong `orchestration.md`.
 
 ## 4. Hợp đồng kỹ thuật — `.claude/devkit.json`
 

@@ -43,7 +43,7 @@ Marketplace `devkit-market` đã trỏ `E:\claude-devkit` nên chỉ cần:
 claude plugin install designkit@devkit-market
 ```
 
-Thử không cài: `claude --plugin-dir E:/claude-devkit/plugins/designkit`. Sửa plugin có hiệu lực ở phiên mới (hoặc `/reload-plugins`).
+Thử không cài: `claude --plugin-dir E:/claude-devkit/plugins/designkit`. Bản đã cài nằm trong cache: sửa xong phải `claude plugin marketplace update devkit-market` + `claude plugin update designkit@devkit-market`, rồi mở phiên mới.
 
 ## Dùng
 

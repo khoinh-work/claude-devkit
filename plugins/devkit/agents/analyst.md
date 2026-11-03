@@ -6,7 +6,7 @@ description: >-
   acceptance criteria measured by behaviour, and the open questions the developer must answer.
   Use when the developer says "the customer wants…", "analyse this requirement", "how should we
   build X", "is this feasible", "what would it take", or at the start of a Large task (the
-  orchestration rules run two analysts independently and compare). Read-only apart from the spec
+  orchestration rules run one analyst, and a second independent one only on genuine ambiguity). Read-only apart from the spec
   draft it is asked to return. Do NOT use to write product code (`devkit:implementer`) or to review
   finished work (`devkit:critic`).
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch

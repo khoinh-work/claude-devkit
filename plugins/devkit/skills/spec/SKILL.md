@@ -12,8 +12,10 @@ Task: `$ARGUMENTS` (if empty, ask what to specify).
 
 Small (diff describable in one sentence) → say a spec is not needed and stop.
 Medium with unclear intent → you write the spec yourself after a short interview.
-Large → run two `devkit:analyst` agents **in parallel, independently** (same task text, neither
-sees the other), then compare. Every point where they differ becomes an open question.
+Large → run one `devkit:analyst`. Only when it returns ≥ 2 open questions without a safe default,
+run a second one independently (same task text, it does not see the first) and compare; every
+point where they differ becomes an open question. (A second analyst roughly doubles the cost of
+this step — spend it only on genuine ambiguity.)
 
 ## 2. Interview
 

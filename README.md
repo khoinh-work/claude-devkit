@@ -12,10 +12,11 @@ Lý do của từng lựa chọn: [DESIGN.md](DESIGN.md).
 | Thành phần | Tên | Việc |
 |---|---|---|
 | Luật điều phối | `orchestration.md` | Nạp vào mọi phiên: chia việc Nhỏ/Vừa/Lớn, khi nào gọi agent nào, luật bằng chứng, trần vòng sửa |
-| Agent (6) | `devkit:analyst` · `implementer` · `verifier` · `critic` · `security-reviewer` · `writer` | Claude tự gọi theo luật điều phối; 3 agent chấm bài bị hook cưỡng chế chỉ-đọc |
-| Skill (4) | `/devkit:setup-project` · `/devkit:spec` · `/devkit:log-pitfall` · `/devkit:audit-kit` | Mỗi cái một việc hẹp |
+| Chế độ tự động | `/devkit:giao` + hook `stop-gate` | Giao một việc Vừa/Lớn → tự phân tích, hỏi duyệt **một lần** (bảng chọn), làm → kiểm → sửa (có trần vòng) → nghiệm thu bằng lệnh thật. Claude tự nhận việc, không cần gõ lệnh. Ngân sách: Vừa ≤ 2 agent, Lớn ≤ 6 |
+| Agent (7) | `devkit:analyst` · `implementer` · `verifier` · `critic` · `security-reviewer` · `writer` · `researcher` | Claude tự gọi theo luật điều phối; 3 agent chấm bài bị hook cưỡng chế chỉ-đọc; `researcher` không có công cụ ghi |
+| Skill (6) | `/devkit:giao` · `/devkit:y-tuong` · `/devkit:setup-project` · `/devkit:spec` · `/devkit:log-pitfall` · `/devkit:audit-kit` | Mỗi cái một việc hẹp. `y-tuong`: brainstorm 3–5 ý tưởng từ tri thức model + kiểm thị trường có trần (1 researcher, ≤ 5 lượt tìm), lưu `docs/research/` để dùng lại, hỏi người dùng chọn |
 | Workflow (2) | `/devkit:adversarial-review` · `/devkit:build-from-spec` | Chỉ chạy khi tài khoản bật Dynamic workflows |
-| Hook (4) | `guard-bash` · `guard-write` · `post-edit-reminders` · `session-status` | Chặn lệnh nguy hiểm / ghi file bí mật, nhắc sau khi sửa, nạp luật + trạng thái đầu phiên |
+| Hook (5) | `guard-bash` · `guard-write` · `post-edit-reminders` · `session-status` · `stop-gate` | Chặn lệnh nguy hiểm / ghi file bí mật, nhắc sau khi sửa, nạp luật + trạng thái đầu phiên, giữ Claude làm tiếp khi việc của phiên chưa xong (`DEVKIT_STOP_GATE=off` để tắt) |
 
 ## Cài (một lần mỗi máy)
 
@@ -24,7 +25,10 @@ claude plugin marketplace add E:/claude-devkit
 claude plugin install devkit@devkit-market
 ```
 
-Marketplace trỏ thư mục local nên sửa plugin là có hiệu lực ở phiên mới (hoặc `/reload-plugins`).
+Plugin được **chép vào cache** (`~/.claude/plugins/cache/devkit-market/`) lúc cài, nên sửa mã ở
+đây chưa có hiệu lực: chạy `claude plugin marketplace update devkit-market` rồi
+`claude plugin update devkit@devkit-market` (và `designkit@…`), mở phiên mới. Khi đang phát triển
+plugin, thử nhanh bằng `--plugin-dir` (dưới đây).
 Khi đưa lên GitLab: `claude plugin marketplace add https://<gitlab>/<nhóm>/claude-devkit.git`
 (credential HTTPS phải có sẵn trong git credential helper). Plugin cố ý **không đặt `version`**
 để mọi máy theo commit mới nhất; `session-status` in commit đang chạy để thấy máy nào chạy bản cũ.

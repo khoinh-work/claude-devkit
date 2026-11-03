@@ -8,7 +8,7 @@
     {
       "name": "devkit",
       "source": "./plugins/devkit",
-      "description": "Project-agnostic agent architecture for software development: orchestration rules, 6 role agents, 4 narrow skills, 2 workflows, guard hooks"
+      "description": "Project-agnostic agent architecture for software development: orchestration rules, autonomous task loop, 7 role agents, 6 narrow skills, 2 workflows, guard hooks"
     },
     {
       "name": "designkit",
