@@ -52,6 +52,12 @@ separately: follow the `devkit:kien-truc-agent` skill (CLAUDE.md/AGENTS.md, `.cl
 settings, path-scoped rules, domain reviewer agents, project skills, guards proven to block once,
 `docs/claude-architecture.md`). Put its choices in the same single approval round.
 
+## A deploy is done only after a security scan
+
+After every deploy (by command, CI or the developer's dashboard), run `devkit:kiem-bao-mat-deploy`
+on the deployed URL. Any FAIL (exposed secret/source map/sensitive file, missing core headers, no
+HTTPS) is a `block`: fix, redeploy, rescan. A hook reminds you after deploy-looking commands.
+
 ## Where the facts live
 
 - Project checks and run commands: `.claude/devkit.json` (`parts.<prefix>.checks`, `run`). Use the

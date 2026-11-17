@@ -37,6 +37,17 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/post-deploy-reminder.mjs"],
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [
