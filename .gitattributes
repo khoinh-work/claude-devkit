@@ -1,0 +1,13 @@
+# Cố định xuống dòng LF cho mọi tệp văn bản, bất kể core.autocrlf của máy
+# (hook đọc cấu hình và test so chuỗi nhạy với CRLF).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.docx binary
