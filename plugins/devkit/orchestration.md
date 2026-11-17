@@ -44,6 +44,14 @@ Severity: `block` = wrong result, broken requirement, data loss, or a security f
 critical/high. Open `should`/`consider` findings at the end of a task — including those returned
 by a workflow (`backlogMarkdown`) — go into `docs/BACKLOG.md`.
 
+## Project architecture includes the Claude architecture
+
+Whenever the developer asks to design or set up a project's architecture ("thiết kế kiến trúc",
+"dựng khung dự án", "scaffold"), also design how Claude works on it — without being asked
+separately: follow the `devkit:kien-truc-agent` skill (CLAUDE.md/AGENTS.md, `.claude/devkit.json`,
+settings, path-scoped rules, domain reviewer agents, project skills, guards proven to block once,
+`docs/claude-architecture.md`). Put its choices in the same single approval round.
+
 ## Where the facts live
 
 - Project checks and run commands: `.claude/devkit.json` (`parts.<prefix>.checks`, `run`). Use the
